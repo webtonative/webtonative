@@ -48,3 +48,16 @@ export interface BluetoothWriteParams {
 	address: string;
 	serviceUuid: string;
 }
+
+export interface BluetoothConnectParams {
+	address: string;
+	connectionType: string;
+	timeoutMs?: number;
+	[key: string]: any;
+}
+
+export interface BluetoothDisconnectParams {
+	address: string;
+	connectionType?: string;
+	[key: string]: any;
+}

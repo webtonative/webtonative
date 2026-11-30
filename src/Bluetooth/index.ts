@@ -6,7 +6,9 @@ import {
 	BluetoothResponse,
 	BluetoothPairParams,
 	BluetoothUnpairParams,
-	BluetoothWriteParams
+	BluetoothWriteParams,
+	BluetoothConnectParams,
+	BluetoothDisconnectParams
 } from "./types";
 
 /**
@@ -108,4 +110,58 @@ export const write = (options: BluetoothWriteParams): Promise<BluetoothResponse>
 		}
 		webToNative.bluetoothWrite(JSON.stringify(options));
 	});
+};
+
+/**
+ * Calls an Android-only Bluetooth bridge method and resolves with the response whose `type` is `action`.
+ * Params are sent as one JSON string, unchanged (extra fields pass through).
+ */
+const callBluetooth = (action: string, params: object): Promise<BluetoothResponse> => {
+	return new Promise((resolve, reject) => {
+		if (platform !== "ANDROID_APP") {
+			reject(
+				platform === "IOS_APP"
+					? `${action} is only available on Android`
+					: "This function will work in Native App Powered By WebToNative"
+			);
+			return;
+		}
+
+		registerCb((response: BluetoothResponse) => {
+			if (response.type === action) {
+				resolve(response);
+			}
+		}, { key: action });
+
+		if (!webToNative[action]) {
+			reject(`${action} is not supported in this app version`);
+			return;
+		}
+		webToNative[action](JSON.stringify(params || {}));
+	});
+};
+
+/**
+ * Connects to a Bluetooth device (Android only). Any extra params are passed to native as-is.
+ * @example
+ * wtn.Bluetooth.connectDevice({
+ *   address: "AA:BB:CC:DD:EE:FF",   // required
+ *   connectionType: "ble",          // required
+ *   timeoutMs: 15000,               // optional
+ * }).then((res) => console.log(res));
+ */
+export const connectDevice = (params: BluetoothConnectParams): Promise<BluetoothResponse> => {
+	return callBluetooth("connectDevice", params);
+};
+
+/**
+ * Disconnects a Bluetooth device (Android only). Any extra params are passed to native as-is.
+ * @example
+ * wtn.Bluetooth.disconnectDevice({
+ *   address: "11:22:33:44:55:66",   // required
+ *   connectionType: "serial",
+ * }).then((res) => console.log(res));
+ */
+export const disconnectDevice = (params: BluetoothDisconnectParams): Promise<BluetoothResponse> => {
+	return callBluetooth("disconnectDevice", params);
 };
