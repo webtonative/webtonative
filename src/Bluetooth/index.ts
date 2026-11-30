@@ -151,7 +151,7 @@ const callBluetooth = (action: string, params: object): Promise<BluetoothRespons
  * }).then((res) => console.log(res));
  */
 export const connectDevice = (params: BluetoothConnectParams): Promise<BluetoothResponse> => {
-	return callBluetooth("connectDevice", params);
+	return callBluetooth("connectBluetoothDevice", params);
 };
 
 /**
@@ -163,5 +163,5 @@ export const connectDevice = (params: BluetoothConnectParams): Promise<Bluetooth
  * }).then((res) => console.log(res));
  */
 export const disconnectDevice = (params: BluetoothDisconnectParams): Promise<BluetoothResponse> => {
-	return callBluetooth("disconnectDevice", params);
+	return callBluetooth("disconnectBluetoothDevice", params);
 };
