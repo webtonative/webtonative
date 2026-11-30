@@ -278,12 +278,15 @@ export const getSDID = (options: SingularCallbackOptions = {}): Promise<Singular
 };
 
 /**
- * Hands Singular the FCM device token used for push.
+ * Hands Singular the FCM device token used for push (Android only — rejects on iOS).
  * @example Singular.setFCMDeviceToken({ token: "<fcm token>" }).then((res) => console.log(res))
  */
 export const setFCMDeviceToken = (options: SingularFCMTokenOptions): Promise<SingularResponse> => {
+	if (platform === "IOS_APP") {
+		return Promise.reject("setFCMDeviceToken is only available on Android");
+	}
 	const { token, callback } = options || ({} as SingularFCMTokenOptions);
-	return callSingular("setFCMDeviceToken", callback, [token], { token });
+	return callSingular("setFCMDeviceToken", callback, [token]);
 };
 
 export default {

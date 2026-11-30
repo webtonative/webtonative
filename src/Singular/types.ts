@@ -55,35 +55,60 @@ export interface SingularEventParams {
 	eventValues?: any[];
 }
 
-/** Standard in app revenue — currency and amount are what Singular expects. */
+/**
+ * Purchase revenue. `currency` and `amount` are required. Of the optional groups, the first one
+ * present is used: Google Play receipt (`originalJson` + `signature`), then the product fields
+ * (all five together), then `jsonPayload` (only when `attributes` is not sent).
+ */
 export interface SingularRevenue {
-	currency?: string;
-	amount?: number;
-	[key: string]: any;
+	/** 3-letter ISO 4217, e.g. "USD" */
+	currency: string;
+	/** >= 0 */
+	amount: number;
+	originalJson?: string;
+	signature?: string;
+	productSKU?: string;
+	productName?: string;
+	productCategory?: string;
+	productPrice?: number;
+	productQuantity?: number;
+	jsonPayload?: Record<string, any>;
+	attributes?: Record<string, any>;
 }
 
 /** Revenue reported against an event name of your own. */
 export interface SingularCustomRevenue extends SingularRevenue {
-	eventName?: string;
+	eventName: string;
 }
 
 /** Revenue coming from an ad network mediation callback. */
-export interface SingularAdRevenue extends SingularRevenue {
-	adPlatform?: string;
-	[key: string]: any;
+export interface SingularAdRevenue {
+	/** e.g. "AdMob" */
+	adPlatformName: string;
+	adCurrency: string;
+	adRevenue: number;
+	networkName?: string;
+	adType?: string;
+	adGroupType?: string;
+	impressionId?: string;
+	adPlacementName?: string;
+	adUnitId?: string;
+	adUnitName?: string;
+	adGroupId?: string;
+	adGroupName?: string;
+	adGroupPriority?: string;
+	AdPrecision?: string;
+	AdPlacementId?: string;
+	shouldLimitDataSharing?: boolean;
 }
 
-export interface SingularRevenueOptions extends SingularCallbackOptions {
-	revenue?: SingularRevenue;
-	customRevenue?: SingularCustomRevenue;
-	adRevenue?: SingularAdRevenue;
-}
-
-export interface SingularRevenueParams {
-	revenue?: SingularRevenue;
-	customRevenue?: SingularCustomRevenue;
-	adRevenue?: SingularAdRevenue;
-}
+/** Exactly one of `revenue`, `customRevenue` or `adRevenue`. */
+export type SingularRevenueOptions = SingularCallbackOptions &
+	(
+		| { revenue: SingularRevenue; customRevenue?: never; adRevenue?: never }
+		| { customRevenue: SingularCustomRevenue; revenue?: never; adRevenue?: never }
+		| { adRevenue: SingularAdRevenue; revenue?: never; customRevenue?: never }
+	);
 
 export interface SingularReferrerShortLinkOptions extends SingularCallbackOptions {
 	/** The Singular link the short link is built from */
