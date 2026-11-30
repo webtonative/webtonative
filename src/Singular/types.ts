@@ -1,6 +1,8 @@
 export interface SingularResponse {
 	type: string;
-	isSuccess?: boolean;
+	success?: boolean;
+	data?: Record<string, any>;
+	error?: { code: string; message: string };
 	[key: string]: any;
 }
 
@@ -16,6 +18,16 @@ export interface SingularCallbackOptions {
 export interface SingularCustomUserIdOptions extends SingularCallbackOptions {
 	/** The id Singular should attribute this user by */
 	userId: string;
+}
+
+/** At least one field is required. */
+export interface SingularUserDetailsOptions extends SingularCallbackOptions {
+	email?: string;
+	phoneNumber?: string;
+	emailSTD?: string;
+	emailNoDots?: string;
+	phoneE164?: string;
+	phoneDigits?: string;
 }
 
 export interface SingularGlobalPropertyOptions extends SingularCallbackOptions {
@@ -94,12 +106,12 @@ export interface SingularLimitDataSharingOptions extends SingularCallbackOptions
 	shouldLimit: boolean;
 }
 
-export interface SingularFCMTokenOptions extends SingularCallbackOptions {
-	token: string;
+export interface SingularLimitAdvertisingIdentifiersOptions extends SingularCallbackOptions {
+	enabled: boolean;
 }
 
-export interface SingularIMEIOptions extends SingularCallbackOptions {
-	imei: string;
+export interface SingularFCMTokenOptions extends SingularCallbackOptions {
+	token: string;
 }
 
 export interface SingularIosMessage {
@@ -120,5 +132,4 @@ export interface SingularIosMessage {
 	passthroughParams?: Record<string, any>;
 	shouldLimit?: boolean;
 	token?: string;
-	imei?: string;
 }
