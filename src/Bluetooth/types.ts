@@ -49,6 +49,10 @@ export interface BluetoothWriteParams {
 	serviceUuid: string;
 }
 
+export interface BluetoothWriteOptions extends BluetoothWriteParams {
+	callback?: BluetoothCallback;
+}
+
 export interface BluetoothConnectParams {
 	address: string;
 	connectionType: string;
@@ -60,4 +64,12 @@ export interface BluetoothDisconnectParams {
 	address: string;
 	connectionType?: string;
 	[key: string]: any;
+}
+
+export interface BluetoothConnectOptions extends BluetoothConnectParams {
+	callback?: BluetoothCallback;
+}
+
+export interface BluetoothDisconnectOptions extends BluetoothDisconnectParams {
+	callback?: BluetoothCallback;
 }

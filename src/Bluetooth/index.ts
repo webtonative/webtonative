@@ -1,122 +1,28 @@
-import { platform, registerCb, webToNative, webToNativeIos } from "../utills";
-import { 
-	BluetoothScanOptions, 
-	BluetoothPairOptions, 
-	BluetoothUnpairOptions, 
+import { platform, registerCb, webToNative } from "../utills";
+import {
+	BluetoothCallback,
+	BluetoothScanOptions,
+	BluetoothPairOptions,
+	BluetoothUnpairOptions,
 	BluetoothResponse,
-	BluetoothPairParams,
-	BluetoothUnpairParams,
-	BluetoothWriteParams,
-	BluetoothConnectParams,
-	BluetoothDisconnectParams
+	BluetoothWriteOptions,
+	BluetoothConnectOptions,
+	BluetoothDisconnectOptions,
 } from "./types";
 
 /**
- * Starts scanning for Bluetooth devices (Android only)
- * @param options - Options for Bluetooth scanning
+ * Calls an Android-only Bluetooth bridge method. Registers a one-shot listener for the response
+ * whose `type` is `responseType` (defaults to `action`), calls the optional `callback` with it
+ * and resolves the returned promise with it.
+ * `params` is sent as one JSON string; when omitted the method is called with no argument.
+ * Rejects on iOS, on websites and on app versions without the method.
  */
-export const startBluetoothScan = (options: BluetoothScanOptions = {}): void => {
-	const { callback } = options;
-	if (["ANDROID_APP"].includes(platform)) {
-		registerCb((response: BluetoothResponse) => {
-			const { type } = response;
-			if (type === "startBluetoothScan") {
-				callback && callback(response);
-			}
-		}, { key: "startBluetoothScan" });
-
-		platform === "ANDROID_APP" &&
-        	webToNative.startBluetoothScan();
-	}
-};
-
-/**
- * Pairs with a Bluetooth device (Android only)
- * @param options - Options for pairing with a Bluetooth device
- */
-export const pairDevice = (options: BluetoothPairOptions = {}): void => {
-	const { callback, timeout = 10,...rest } = options;
-	if (["ANDROID_APP"].includes(platform)) {
-		registerCb((response: BluetoothResponse) => {
-			const { type } = response;
-			if (type === "pairWithDevice") {
-				callback && callback(response);
-			}
-		}, { key: "pairWithDevice" });
-
-		platform === "ANDROID_APP" &&
-        	webToNative.pairWithDevice(JSON.stringify({
-
-				timeout,
-				...rest
-		} as BluetoothPairParams));
-	}
-};
-
-/**
- * Unpairs from a Bluetooth device (Android only)
- * @param options - Options for unpairing from a Bluetooth device
- */
-export const unpairDevice = (options: BluetoothUnpairOptions = {}): void => {
-	const { callback, address } = options;
-	if (["ANDROID_APP"].includes(platform)) {
-		registerCb((response: BluetoothResponse) => {
-			const { type } = response;
-			if (type === "unpairDevice") {
-				callback && callback(response);
-			}
-		}, { key: "unpairDevice" });
-
-		platform === "ANDROID_APP" &&
-        	webToNative.unpairDevice(JSON.stringify({
-				address
-			} as BluetoothUnpairParams));
-	}
-};
-
-/**
- * Writes a value to a characteristic of a connected Bluetooth device (Android only).
- * Resolves with the native response.
- * @example
- * wtn.Bluetooth.write({
- *   address: "AA:BB:CC:DD:EE:FF",
- *   serviceUuid: "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
- *   characteristicUuid: "6e400002-b5a3-f393-e0a9-e50e24dcca9e",
- *   value: "hello",
- *   encoding: "utf8",
- *   withResponse: true,
- * }).then((res) => console.log(res));
- */
-export const write = (options: BluetoothWriteParams): Promise<BluetoothResponse> => {
-	return new Promise((resolve, reject) => {
-		if (platform !== "ANDROID_APP") {
-			reject(
-				platform === "IOS_APP"
-					? "bluetoothWrite is only available on Android"
-					: "This function will work in Native App Powered By WebToNative"
-			);
-			return;
-		}
-
-		registerCb((response: BluetoothResponse) => {
-			if (response.type === "bluetoothWrite") {
-				resolve(response);
-			}
-		}, { key: "bluetoothWrite" });
-
-		if (!webToNative.bluetoothWrite) {
-			reject("bluetoothWrite is not supported in this app version");
-			return;
-		}
-		webToNative.bluetoothWrite(JSON.stringify(options));
-	});
-};
-
-/**
- * Calls an Android-only Bluetooth bridge method and resolves with the response whose `type` is `action`.
- * Params are sent as one JSON string, unchanged (extra fields pass through).
- */
-const callBluetooth = (action: string, params: object): Promise<BluetoothResponse> => {
+const callBluetooth = (
+	action: string,
+	callback?: BluetoothCallback,
+	params?: object,
+	responseType: string = action
+): Promise<BluetoothResponse> => {
 	return new Promise((resolve, reject) => {
 		if (platform !== "ANDROID_APP") {
 			reject(
@@ -127,18 +33,83 @@ const callBluetooth = (action: string, params: object): Promise<BluetoothRespons
 			return;
 		}
 
-		registerCb((response: BluetoothResponse) => {
-			if (response.type === action) {
-				resolve(response);
-			}
-		}, { key: action });
+		registerCb(
+			(response: BluetoothResponse) => {
+				if (response.type === responseType) {
+					callback && callback(response);
+					resolve(response);
+				}
+			},
+			{ key: responseType }
+		);
 
 		if (!webToNative[action]) {
 			reject(`${action} is not supported in this app version`);
 			return;
 		}
-		webToNative[action](JSON.stringify(params || {}));
+		params ? webToNative[action](JSON.stringify(params)) : webToNative[action]();
 	});
+};
+
+/**
+ * For functions that existed before promise support: callers that only pass `callback` never
+ * attach `.catch`, so the rejection (iOS / website / old app) is marked handled to keep the old
+ * silent behaviour. Callers using `.then().catch()` still receive it.
+ */
+const legacy = (promise: Promise<BluetoothResponse>): Promise<BluetoothResponse> => {
+	promise.catch(() => {});
+	return promise;
+};
+
+/**
+ * Starts scanning for Bluetooth devices (Android only).
+ * @example
+ * wtn.Bluetooth.startBluetoothScan({ callback: (res) => console.log(res) })
+ *   .then((res) => console.log(res));
+ */
+export const startBluetoothScan = (options: BluetoothScanOptions = {}): Promise<BluetoothResponse> => {
+	const { callback } = options || {};
+	return legacy(callBluetooth("startBluetoothScan", callback));
+};
+
+/**
+ * Pairs with a Bluetooth device (Android only). `timeout` defaults to 10.
+ * @example
+ * wtn.Bluetooth.pairDevice({ address: "AA:BB:CC:DD:EE:FF", callback: (res) => console.log(res) })
+ *   .then((res) => console.log(res));
+ */
+export const pairDevice = (options: BluetoothPairOptions = {}): Promise<BluetoothResponse> => {
+	const { callback, timeout = 10, ...rest } = options || {};
+	return legacy(callBluetooth("pairWithDevice", callback, { timeout, ...rest }));
+};
+
+/**
+ * Unpairs from a Bluetooth device (Android only).
+ * @example
+ * wtn.Bluetooth.unpairDevice({ address: "AA:BB:CC:DD:EE:FF", callback: (res) => console.log(res) })
+ *   .then((res) => console.log(res));
+ */
+export const unpairDevice = (options: BluetoothUnpairOptions = {}): Promise<BluetoothResponse> => {
+	const { callback, address } = options || {};
+	return legacy(callBluetooth("unpairDevice", callback, { address }));
+};
+
+/**
+ * Writes a value to a characteristic of a connected Bluetooth device (Android only).
+ * @example
+ * wtn.Bluetooth.write({
+ *   address: "AA:BB:CC:DD:EE:FF",
+ *   serviceUuid: "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+ *   characteristicUuid: "6e400002-b5a3-f393-e0a9-e50e24dcca9e",
+ *   value: "hello",
+ *   encoding: "utf8",
+ *   withResponse: true,
+ *   callback: (res) => console.log(res), // optional
+ * }).then((res) => console.log(res));
+ */
+export const write = (options: BluetoothWriteOptions): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || ({} as BluetoothWriteOptions);
+	return callBluetooth("bluetoothWrite", callback, params);
 };
 
 /**
@@ -148,10 +119,12 @@ const callBluetooth = (action: string, params: object): Promise<BluetoothRespons
  *   address: "AA:BB:CC:DD:EE:FF",   // required
  *   connectionType: "ble",          // required
  *   timeoutMs: 15000,               // optional
+ *   callback: (res) => console.log(res), // optional
  * }).then((res) => console.log(res));
  */
-export const connectDevice = (params: BluetoothConnectParams): Promise<BluetoothResponse> => {
-	return callBluetooth("connectBluetoothDevice", params);
+export const connectDevice = (options: BluetoothConnectOptions): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || ({} as BluetoothConnectOptions);
+	return callBluetooth("connectBluetoothDevice", callback, params);
 };
 
 /**
@@ -160,8 +133,10 @@ export const connectDevice = (params: BluetoothConnectParams): Promise<Bluetooth
  * wtn.Bluetooth.disconnectDevice({
  *   address: "11:22:33:44:55:66",   // required
  *   connectionType: "serial",
+ *   callback: (res) => console.log(res), // optional
  * }).then((res) => console.log(res));
  */
-export const disconnectDevice = (params: BluetoothDisconnectParams): Promise<BluetoothResponse> => {
-	return callBluetooth("disconnectBluetoothDevice", params);
+export const disconnectDevice = (options: BluetoothDisconnectOptions): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || ({} as BluetoothDisconnectOptions);
+	return callBluetooth("disconnectBluetoothDevice", callback, params);
 };
