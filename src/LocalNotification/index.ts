@@ -11,17 +11,17 @@ const NOT_NATIVE_ERROR = "This function will work in Native App Powered By WebTo
 let callSeq = 0;
 
 /** Internal id sent with every call so native can reply to that exact call. */
-const createCallbackId = (): string => `${Date.now().toString(36)}${++callSeq}`;
+const createW2NCallbackId = (): string => `${Date.now().toString(36)}${++callSeq}`;
 
 /**
- * Registers a one-shot listener keyed `<action>_<callbackId>`, triggers the native call and
+ * Registers a one-shot listener keyed `<action>_<W2NCallbackId>`, triggers the native call and
  * resolves with the reply.
- * Native must echo `callbackId` in the reply; the shared hook in utills routes it to the
- * `<type>_<callbackId>` listener, fires only that one and then removes it.
- * The listener also checks `type` and `callbackId` itself, so a reply never settles another
+ * Native must echo `W2NCallbackId` in the reply; the shared hook in utills routes it to the
+ * `<type>_<W2NCallbackId>` listener, fires only that one and then removes it.
+ * The listener also checks `type` and `W2NCallbackId` itself, so a reply never settles another
  * call of the same function, even when replies come back out of order.
- * Android: params (with callbackId) are sent as one JSON string.
- * iOS: params (with callbackId) are spread into the postMessage payload.
+ * Android: params (with W2NCallbackId) are sent as one JSON string.
+ * iOS: params (with W2NCallbackId) are spread into the postMessage payload.
  * Failures resolve too, with `success: false`. Android builds without the module reply
  * `{ success: false, error: "feature_unavailable" }`; that is resolved with `error: "NOT_ENABLED"`.
  */
@@ -35,22 +35,22 @@ const callLocalNotification = <T extends LocalNotificationResponse>(
 			return;
 		}
 
-		const callbackId = createCallbackId();
+		const W2NCallbackId = createW2NCallbackId();
 
 		registerCb(
 			(response: T) => {
-				// type alone can't tell two calls of the same action apart; callbackId can.
-				if (response.type === action && response.callbackId === callbackId) {
+				// type alone can't tell two calls of the same action apart; W2NCallbackId can.
+				if (response.type === action && response.W2NCallbackId === W2NCallbackId) {
 					if (response.success === false && response.error === "feature_unavailable") {
 						(response as LocalNotificationResponse).error = "NOT_ENABLED";
 					}
 					resolve(response);
 				}
 			},
-			{ key: `${action}_${callbackId}` }
+			{ key: `${action}_${W2NCallbackId}` }
 		);
 
-		const payload = { ...params, callbackId };
+		const payload = { ...params, W2NCallbackId };
 
 		if (platform === "ANDROID_APP") {
 			if (!webToNative[action]) {

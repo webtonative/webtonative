@@ -42,10 +42,10 @@ const handleNativeCallback = (results: string) => {
 		}
 		entry.cb(response);
 	};
-	// A response carrying `callbackId` belongs to the call registered as `<type>_<callbackId>`.
+	// A response carrying `W2NCallbackId` belongs to the call registered as `<type>_<W2NCallbackId>`.
 	const cbIdKey =
-		parsed && response && typeof response.type === "string" && response.callbackId != null
-			? `${response.type}_${response.callbackId}`
+		parsed && response && typeof response.type === "string" && response.W2NCallbackId != null
+			? `${response.type}_${response.W2NCallbackId}`
 			: null;
 	if (response && response.reqType) {
 		fireCb(response.reqType, true);
