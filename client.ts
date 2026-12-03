@@ -48,6 +48,7 @@ import * as Wallet from "./src/Wallet";
 import * as HealthBridge from "./src/HealthBridge";
 import * as GameMode from "./src/GameMode";
 import * as Calls from "./src/Calls";
+import * as LocalNotification from "./src/LocalNotification";
 import { webToNativeIos } from "./src/utills";
 
 // Define the window interface to add WTN property
@@ -105,6 +106,7 @@ declare global {
 			HealthBridge: typeof HealthBridge;
 			GameMode: typeof GameMode;
 			Calls: typeof Calls;
+			LocalNotification: typeof LocalNotification;
 		};
 		WebToNativeInterface: any;
 	}
@@ -164,6 +166,7 @@ window.WTN.Wallet = Wallet;
 window.WTN.HealthBridge = HealthBridge;
 window.WTN.GameMode = GameMode;
 window.WTN.Calls = Calls;
+window.WTN.LocalNotification = LocalNotification;
 
 
 if (window && window.WebToNativeInterface && window.WebToNativeInterface.getAndroidVersion) {
