@@ -5,9 +5,7 @@ export interface LoginOptions {
 }
 
 export interface SetUserInfoOptions {
-	/** Old style: still called with the response. Prefer `.then`. */
-	callback?: (response: BaseResponse) => void;
-	[key: string]: any;
+	syncWithNotification?: boolean;
 }
 
 export interface GetUserInfoOptions {

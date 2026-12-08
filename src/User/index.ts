@@ -31,8 +31,18 @@ export const login = (
 		}
 	});
 };
-export const setUserInfo = (options: SetUserInfoOptions = {}): Promise<BaseResponse> => {
-	const { callback, ...rest } = options || {};
+/**
+ * Sets the user's info. Options (e.g. syncWithNotification) go in the second object, like `login`.
+ * `callback` in the first object is still supported for old users.
+ * @example
+ * wtn.User.setUserInfo({ name: "V" }, { syncWithNotification: true }).then((res) => console.log(res));
+ */
+export const setUserInfo = (
+	userData: Record<string, any> = {},
+	options: SetUserInfoOptions = {}
+): Promise<BaseResponse> => {
+	const { callback, ...userFields } = userData || {};
+	const rest = { ...userFields, ...(options || {}) };
 
 	return new Promise((resolve, reject) => {
 		if (!["ANDROID_APP", "IOS_APP"].includes(platform)) {
