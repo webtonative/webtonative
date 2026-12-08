@@ -1,5 +1,5 @@
 import { BaseResponse } from "../types";
-import { LoginOptions } from "./types";
+import { GetUserInfoOptions, LoginOptions, SetUserInfoOptions } from "./types";
 import { platform, registerCb, webToNative, webToNativeIos } from "../utills";
 
 export const login = (
@@ -31,18 +31,24 @@ export const login = (
 		}
 	});
 };
-export const setUserInfo = (options: Record<string, any>): void => {
+export const setUserInfo = (options: SetUserInfoOptions = {}): Promise<BaseResponse> => {
 	const { callback, ...rest } = options || {};
 
-	registerCb((response: BaseResponse) => {
-		const { type } = response;
-		if (type === "setUnifiedUserInfo") {
-			callback && callback(response);
+	return new Promise((resolve, reject) => {
+		if (!["ANDROID_APP", "IOS_APP"].includes(platform)) {
+			reject("This function will work in Native App Powered By WebToNative");
+			return;
 		}
-	}, { key: "setUnifiedUserInfo" });
 
-	if (["ANDROID_APP", "IOS_APP"].includes(platform)) {
-		platform === "ANDROID_APP" && webToNative.setUnifiedUserInfo(JSON.stringify(options));
+		registerCb((response: BaseResponse) => {
+			const { type } = response;
+			if (type === "setUnifiedUserInfo") {
+				callback && callback(response);
+				resolve(response);
+			}
+		}, { key: "setUnifiedUserInfo" });
+
+		platform === "ANDROID_APP" && webToNative.setUnifiedUserInfo(JSON.stringify(rest));
 
 		if (platform === "IOS_APP" && webToNativeIos) {
 			webToNativeIos.postMessage({
@@ -50,19 +56,25 @@ export const setUserInfo = (options: Record<string, any>): void => {
 				data: rest,
 			});
 		}
-	}
+	});
 };
-export const getUserInfo = (options: Record<string, any>): void => {
+export const getUserInfo = (options: GetUserInfoOptions = {}): Promise<BaseResponse> => {
 	const { callback } = options || {};
 
-	registerCb((response: BaseResponse) => {
-		const { type } = response;
-		if (type === "getUnifiedUserInfo") {
-			callback && callback(response);
+	return new Promise((resolve, reject) => {
+		if (!["ANDROID_APP", "IOS_APP"].includes(platform)) {
+			reject("This function will work in Native App Powered By WebToNative");
+			return;
 		}
-	}, { key: "getUnifiedUserInfo" });
 
-	if (["ANDROID_APP", "IOS_APP"].includes(platform)) {
+		registerCb((response: BaseResponse) => {
+			const { type } = response;
+			if (type === "getUnifiedUserInfo") {
+				callback && callback(response);
+				resolve(response);
+			}
+		}, { key: "getUnifiedUserInfo" });
+
 		platform === "ANDROID_APP" && webToNative.getUnifiedUserInfo();
 
 		if (platform === "IOS_APP" && webToNativeIos) {
@@ -70,7 +82,7 @@ export const getUserInfo = (options: Record<string, any>): void => {
 				action: "getUnifiedUserInfo",
 			});
 		}
-	}
+	});
 };
 export const logout = (): void => {
 	if (["ANDROID_APP", "IOS_APP"].includes(platform)) {
