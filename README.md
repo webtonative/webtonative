@@ -1,6 +1,6 @@
-# WebToNative SDK
+# Webtonative SDK
 
-Repository for WebToNative TypeScript/JavaScript SDK. Build your Android/iOS app from https://webtonative.com
+Repository for Webtonative TypeScript/JavaScript SDK. Build your Android/iOS app from https://webtonative.com
 
 ## Installation
 
