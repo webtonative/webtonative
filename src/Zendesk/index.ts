@@ -1,5 +1,6 @@
 import { platform, registerCb, webToNative, webToNativeIos } from "../utills";
 import {
+	ZendeskAnalyticsTrackingParams,
 	ZendeskConversationFieldsParams,
 	ZendeskConversationTagsParams,
 	ZendeskLoginParams,
@@ -137,4 +138,22 @@ export const clearConversationTags = (): Promise<ZendeskResponse> => {
  */
 export const sendPageView = (params: ZendeskPageViewParams): Promise<ZendeskResponse> => {
 	return callZendesk("zendeskSendPageView", params);
+};
+
+/**
+ * Turns Zendesk analytics tracking on or off.
+ * @example
+ * wtn.Zendesk.setAnalyticsTracking({ enabled: true }).then((res) => console.log(res));
+ */
+export const setAnalyticsTracking = (params: ZendeskAnalyticsTrackingParams): Promise<ZendeskResponse> => {
+	return callZendesk("zendeskSetAnalyticsTracking", params);
+};
+
+/**
+ * Reads whether Zendesk analytics tracking is on.
+ * @example
+ * wtn.Zendesk.getAnalyticsTracking().then((res) => console.log(res));
+ */
+export const getAnalyticsTracking = (): Promise<ZendeskResponse> => {
+	return callZendesk("zendeskGetAnalyticsTracking");
 };

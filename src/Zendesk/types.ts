@@ -41,3 +41,8 @@ export interface ZendeskPageViewParams {
 	url: string;
 	pageTitle?: string;
 }
+
+export interface ZendeskAnalyticsTrackingParams {
+	/** true turns analytics tracking on, false turns it off. */
+	enabled: boolean;
+}
