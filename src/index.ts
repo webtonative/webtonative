@@ -915,6 +915,27 @@ export const saveCredential = (options: SaveCredentialOptions): Promise<BaseResp
 	});
 };
 
+
+
+/**
+ * Returns the URL to load a file from. Synchronous.
+ * - iOS app: what `window.__wtnLocalAsset(link)` returns: `wtn-asset://local/...` (bundled image,
+ *   video, audio), `blob:https://...` (other bundled files), or `link` when the file isn't bundled.
+ * - Android app, browser, server-side rendering: `link`, unchanged.
+ * @example
+ * img.src = wtn.assetUrl("img/banner.jpg");
+ */
+export const assetUrl = (link: string): string => {
+	if (
+		platform === "IOS_APP" &&
+		typeof window !== "undefined" &&
+		typeof (window as any).__wtnLocalAsset === "function"
+	) {
+		return (window as any).__wtnLocalAsset(link); // iOS app
+	}
+	return link; // Android app, browser
+}
+
 export { platform, isNativeApp };
 
 export default {
@@ -962,4 +983,5 @@ export default {
 	clearAppData,
 	getDevicePhoneNumber,
 	saveCredential,
+	assetUrl,
 };
