@@ -17,6 +17,7 @@ export interface BluetoothCallback {
 
 export interface BluetoothScanOptions {
 	callback?: BluetoothCallback;
+	[key: string]: any;
 }
 
 export interface BluetoothPairOptions {
@@ -29,6 +30,7 @@ export interface BluetoothPairOptions {
 export interface BluetoothUnpairOptions {
 	callback?: BluetoothCallback;
 	address?: string;
+	[key: string]: any;
 }
 
 export interface BluetoothPairParams {
@@ -38,6 +40,7 @@ export interface BluetoothPairParams {
 
 export interface BluetoothUnpairParams {
 	address?: string;
+	[key: string]: any;
 }
 
 export interface BluetoothWriteParams {
@@ -47,6 +50,7 @@ export interface BluetoothWriteParams {
 	withResponse: boolean;
 	address: string;
 	serviceUuid: string;
+	[key: string]: any;
 }
 
 export interface BluetoothWriteOptions extends BluetoothWriteParams {
