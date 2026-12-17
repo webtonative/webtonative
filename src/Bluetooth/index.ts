@@ -8,6 +8,11 @@ import {
 	BluetoothWriteOptions,
 	BluetoothConnectOptions,
 	BluetoothDisconnectOptions,
+	BluetoothAddressOptions,
+	BluetoothCharacteristicOptions,
+	BluetoothReadCharacteristicOptions,
+	BluetoothSubscribeCharacteristicOptions,
+	BluetoothConnectedDevicesOptions,
 } from "./types";
 
 /**
@@ -144,4 +149,92 @@ export const connectDevice = (options: BluetoothConnectOptions): Promise<Bluetoo
 export const disconnectDevice = (options: BluetoothDisconnectOptions): Promise<BluetoothResponse> => {
 	const { callback, ...params } = options || ({} as BluetoothDisconnectOptions);
 	return callBluetooth("disconnectBluetoothDevice", callback, params);
+};
+
+/**
+ * Reads a characteristic's value. Any extra params are passed to native as-is.
+ * @example
+ * wtn.Bluetooth.readCharacteristic({
+ *   address: "AA:BB:CC:DD:EE:FF",                                // required
+ *   serviceUuid: "0000180f-0000-1000-8000-00805f9b34fb",        // required
+ *   characteristicUuid: "00002a19-0000-1000-8000-00805f9b34fb", // required
+ *   encoding: "hex",
+ * }).then((res) => console.log(res));
+ */
+export const readCharacteristic = (options: BluetoothReadCharacteristicOptions): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || ({} as BluetoothReadCharacteristicOptions);
+	return callBluetooth("readBluetoothCharacteristic", callback, params);
+};
+
+/**
+ * Lists the Bluetooth devices currently connected. Any params are passed to native as-is.
+ * @example
+ * wtn.Bluetooth.getConnectedDevices().then((res) => console.log(res));
+ */
+export const getConnectedDevices = (options: BluetoothConnectedDevicesOptions = {}): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || {};
+	return callBluetooth("getConnectedBluetoothDevices", callback, params);
+};
+
+/**
+ * Discovers the services of a connected device. Any extra params are passed to native as-is.
+ * @example
+ * wtn.Bluetooth.discoverServices({ address: "AA:BB:CC:DD:EE:FF" }).then((res) => console.log(res));
+ */
+export const discoverServices = (options: BluetoothAddressOptions): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || ({} as BluetoothAddressOptions);
+	return callBluetooth("discoverBluetoothServices", callback, params);
+};
+
+/**
+ * Subscribes to a characteristic's notifications (it must support notify or indicate).
+ * Any extra params are passed to native as-is.
+ * @example
+ * wtn.Bluetooth.subscribeCharacteristic({
+ *   address: "AA:BB:CC:DD:EE:FF",                                // required
+ *   serviceUuid: "0000ffa0-0000-1000-8000-00805f9b34fb",        // required
+ *   characteristicUuid: "0000ffa3-0000-1000-8000-00805f9b34fb", // required
+ *   encoding: "utf8",  // optional: "base64" (default) | "hex" | "utf8"
+ *   batchWindowMs: 0,  // optional: 0 = each value separately
+ * }).then((res) => console.log(res));
+ */
+export const subscribeCharacteristic = (
+	options: BluetoothSubscribeCharacteristicOptions
+): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || ({} as BluetoothSubscribeCharacteristicOptions);
+	return callBluetooth("subscribeBluetoothCharacteristic", callback, params);
+};
+
+/**
+ * Stops a characteristic subscription. Any extra params are passed to native as-is.
+ * @example
+ * wtn.Bluetooth.unsubscribeCharacteristic({
+ *   address: "AA:BB:CC:DD:EE:FF",
+ *   serviceUuid: "0000ffa0-0000-1000-8000-00805f9b34fb",
+ *   characteristicUuid: "0000ffa3-0000-1000-8000-00805f9b34fb",
+ * }).then((res) => console.log(res));
+ */
+export const unsubscribeCharacteristic = (options: BluetoothCharacteristicOptions): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || ({} as BluetoothCharacteristicOptions);
+	return callBluetooth("unsubscribeBluetoothCharacteristic", callback, params);
+};
+
+/**
+ * Returns the MTU of a connected device. Any extra params are passed to native as-is.
+ * @example
+ * wtn.Bluetooth.getMtu({ address: "AA:BB:CC:DD:EE:FF" }).then((res) => console.log(res));
+ */
+export const getMtu = (options: BluetoothAddressOptions): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || ({} as BluetoothAddressOptions);
+	return callBluetooth("getBluetoothMtu", callback, params);
+};
+
+/**
+ * Reads the signal strength (RSSI) of a connected device. Any extra params are passed to native as-is.
+ * @example
+ * wtn.Bluetooth.readRssi({ address: "AA:BB:CC:DD:EE:FF" }).then((res) => console.log(res));
+ */
+export const readRssi = (options: BluetoothAddressOptions): Promise<BluetoothResponse> => {
+	const { callback, ...params } = options || ({} as BluetoothAddressOptions);
+	return callBluetooth("readBluetoothRssi", callback, params);
 };

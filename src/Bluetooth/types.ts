@@ -77,3 +77,35 @@ export interface BluetoothConnectOptions extends BluetoothConnectParams {
 export interface BluetoothDisconnectOptions extends BluetoothDisconnectParams {
 	callback?: BluetoothCallback;
 }
+
+export type BluetoothEncoding = "base64" | "hex" | "utf8";
+
+/** Any other field is passed to native as-is. */
+export interface BluetoothAddressOptions {
+	address: string;
+	callback?: BluetoothCallback;
+	[key: string]: any;
+}
+
+/** Any other field is passed to native as-is. */
+export interface BluetoothCharacteristicOptions extends BluetoothAddressOptions {
+	serviceUuid: string;
+	characteristicUuid: string;
+}
+
+export interface BluetoothReadCharacteristicOptions extends BluetoothCharacteristicOptions {
+	encoding?: BluetoothEncoding;
+}
+
+export interface BluetoothSubscribeCharacteristicOptions extends BluetoothCharacteristicOptions {
+	/** Default "base64". */
+	encoding?: BluetoothEncoding;
+	/** Groups fast values into one event; 0 sends each value separately. */
+	batchWindowMs?: number;
+}
+
+/** Any other field is passed to native as-is. */
+export interface BluetoothConnectedDevicesOptions {
+	callback?: BluetoothCallback;
+	[key: string]: any;
+}
