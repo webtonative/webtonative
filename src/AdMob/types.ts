@@ -25,6 +25,10 @@ export interface FullScreenAdOptions {
 // Rewards ad options
 export interface RewardsAdOptions {
   adId?: string;
+  /** Your user's ID. Your server receives it as `user_id`. */
+  userId?: string;
+  /** Text, or an object sent as JSON text. Your server receives it as `custom_data`. */
+  customData?: string | object;
   rewardsAdCallback?: AdMobCallback;
   [key: string]: any;
 }
@@ -32,6 +36,10 @@ export interface RewardsAdOptions {
 // Rewarded interstitial ad options
 export interface RewardedInterstitialAdOptions {
   adId?: string;
+  /** Your user's ID. Your server receives it as `user_id`. */
+  userId?: string;
+  /** Text, or an object sent as JSON text. Your server receives it as `custom_data`. */
+  customData?: string | object;
   rewardedInterstitialAdCallback?: AdMobCallback;
   [key: string]: any;
 }
@@ -40,5 +48,7 @@ export interface RewardedInterstitialAdOptions {
 export interface AdMobIosMessage {
   action: string;
   adId?: string;
+  userId?: string;
+  customData?: string;
   [key: string]: any;
 }

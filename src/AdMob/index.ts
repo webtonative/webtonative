@@ -133,10 +133,17 @@ const checkAdmobConsentStatus = (options: { callback: CallbackFunction }): any =
 	}
 };
 
+// Native accepts only text, so an object is sent as JSON text.
+const toText = (value: any): string =>
+	value && typeof value === "object" ? JSON.stringify(value) : value || "";
+
 /**
  * This function shows rewards ad
  * @param options - Rewards ad options
  * @example wtn.rewardsAd({
+ *  adId: "ca-app-pub-xxx",
+ *  userId: "123", // optional, your server receives it as user_id
+ *  customData: "order_987", // optional, text or object; your server receives it as custom_data
  *  rewardsAdCallback:(value)=>{
  *    console.log(value);
  *  }
@@ -159,9 +166,14 @@ const rewardsAd = (options: RewardsAdOptions = {}): any => {
 			webToNativeIos.postMessage({
 				action: "showRewardAd",
 				adId: options.adId || "",
+				userId: options.userId || "",
+				customData: toText(options.customData),
 			} as AdMobIosMessage);
 		}
-		platform === "ANDROID_APP" && webToNative.showRewardsAd(JSON.stringify(options));
+		platform === "ANDROID_APP" &&
+			webToNative.showRewardsAd(
+				JSON.stringify({ ...options, customData: toText(options.customData) })
+			);
 		if (typeof rewardsAdCallback === "function") {
 			adMobCb = rewardsAdCallback;
 		}
@@ -174,6 +186,8 @@ const rewardsAd = (options: RewardsAdOptions = {}): any => {
  * @param options - Rewarded interstitial ad options
  * @example wtn.rewardedInterstitialAd({
  *  adId: "ca-app-pub-xxx",
+ *  userId: "123", // optional, your server receives it as user_id
+ *  customData: "order_987", // optional, text or object; your server receives it as custom_data
  *  rewardedInterstitialAdCallback:(value)=>{
  *    console.log(value);
  *  }
@@ -196,10 +210,14 @@ const rewardedInterstitialAd = (options: RewardedInterstitialAdOptions = {}): an
 			webToNativeIos.postMessage({
 				action: "showRewardedInterstitialAd",
 				adId: options.adId || "",
+				userId: options.userId || "",
+				customData: toText(options.customData),
 			} as AdMobIosMessage);
 		}
 		platform === "ANDROID_APP" &&
-			webToNative.showRewardedInterstitialAd(JSON.stringify(options));
+			webToNative.showRewardedInterstitialAd(
+				JSON.stringify({ ...options, customData: toText(options.customData) })
+			);
 		if (typeof rewardedInterstitialAdCallback === "function") {
 			adMobCb = rewardedInterstitialAdCallback;
 		}
