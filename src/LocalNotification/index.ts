@@ -1,5 +1,7 @@
 import { platform, registerCb, webToNative, webToNativeIos } from "../utills";
 import {
+	LocalNotificationExactAlarmOptions,
+	LocalNotificationExactAlarmResponse,
 	LocalNotificationGetScheduledResponse,
 	LocalNotificationResponse,
 	LocalNotificationScheduleOptions,
@@ -183,4 +185,43 @@ export const clear = (ids: string[]): Promise<LocalNotificationResponse> => {
  */
 export const clearAll = (): Promise<LocalNotificationResponse> => {
 	return callNative("clearAll", "localNotificationClearAll", null);
+};
+
+const EXACT_ALARM = "localNotificationRequestExactAlarm";
+
+/**
+ * Android only. Opens the "Alarms & reminders" settings screen so notifications scheduled with
+ * `exact: true` fire on time (needed on Android 12+). Call it from a button tap, not on every page load.
+ * The reply comes before the user decides: `allowed: false` means it wasn't allowed yet and the
+ * screen was opened. Check `exact` in the next `schedule()` reply to see the result.
+ * Does nothing on iOS and in a browser (the callback isn't called).
+ * @example
+ * wtn.LocalNotification.requestExactAlarm({
+ *   callback: (res) => {
+ *     if (!res.success) console.log("Failed:", res.error);
+ *     else if (res.allowed) console.log("Exact alarms already allowed");
+ *     else console.log("Settings screen opened, user can allow it there");
+ *   },
+ * });
+ */
+export const requestExactAlarm = (options: LocalNotificationExactAlarmOptions = {}): void => {
+	// Android only: iOS has no "Alarms & reminders" permission
+	if (platform !== "ANDROID_APP") return;
+
+	const { callback } = options || {};
+
+	// App version without this method
+	if (typeof webToNative[EXACT_ALARM] !== "function") {
+		callback && callback({ type: EXACT_ALARM, success: false, error: "NOT_SUPPORTED" });
+		return;
+	}
+
+	registerCb(
+		(response: LocalNotificationExactAlarmResponse) => {
+			if (response && response.type === EXACT_ALARM) callback && callback(response);
+		},
+		{ key: EXACT_ALARM, ignoreDelete: true } // other replies must not remove this callback
+	);
+
+	webToNative[EXACT_ALARM]();
 };

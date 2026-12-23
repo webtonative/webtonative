@@ -96,3 +96,18 @@ export interface LocalNotificationScheduled {
 export interface LocalNotificationGetScheduledResponse extends LocalNotificationResponse {
 	notifications?: LocalNotificationScheduled[];
 }
+
+export interface LocalNotificationExactAlarmResponse {
+	type: "localNotificationRequestExactAlarm";
+	success: boolean;
+	/** `true` when exact alarms are already allowed (or Android 11 and below). `false`: the settings screen was opened. */
+	allowed?: boolean;
+	/** `NOT_ENABLED`, `feature_unavailable`, `NOT_SUPPORTED` or `UNKNOWN`. Only when `success` is `false`. */
+	error?: string;
+	message?: string;
+	[key: string]: any;
+}
+
+export interface LocalNotificationExactAlarmOptions {
+	callback?: (response: LocalNotificationExactAlarmResponse) => void;
+}
