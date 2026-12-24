@@ -1,6 +1,7 @@
 import { platform, registerCb, webToNative, webToNativeIos } from "../utills";
 import {
 	LocalNotificationGetScheduledResponse,
+	LocalNotificationRequestExactAlarmResponse,
 	LocalNotificationResponse,
 	LocalNotificationScheduleOptions,
 	LocalNotificationScheduleResponse,
@@ -123,4 +124,20 @@ export const clear = (ids: string[]): Promise<LocalNotificationResponse> => {
  */
 export const clearAll = (): Promise<LocalNotificationResponse> => {
 	return callLocalNotification("localNotificationClearAll");
+};
+
+/**
+ * Android only. Asks the user to allow exact alarms (Android 12+), so notifications scheduled
+ * with `exact: true` show at the exact time. Opens the system settings screen when needed and
+ * resolves with `granted` once the user comes back. Already allowed, or below Android 12:
+ * resolves with `granted: true` straight away.
+ * iOS always delivers at the exact time, so it resolves with `granted: true` without a native call.
+ * @example
+ * wtn.LocalNotification.requestExactAlarm().then((res) => console.log(res.granted));
+ */
+export const requestExactAlarm = (): Promise<LocalNotificationRequestExactAlarmResponse> => {
+	if (platform === "IOS_APP") {
+		return Promise.resolve({ type: "localNotificationRequestExactAlarm", success: true, granted: true });
+	}
+	return callLocalNotification<LocalNotificationRequestExactAlarmResponse>("localNotificationRequestExactAlarm");
 };

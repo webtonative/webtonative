@@ -91,3 +91,8 @@ export interface LocalNotificationScheduled {
 export interface LocalNotificationGetScheduledResponse extends LocalNotificationResponse {
 	notifications?: LocalNotificationScheduled[];
 }
+
+export interface LocalNotificationRequestExactAlarmResponse extends LocalNotificationResponse {
+	/** True when the app is allowed to schedule exact alarms. */
+	granted?: boolean;
+}
